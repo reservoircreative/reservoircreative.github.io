@@ -1,0 +1,241 @@
+:root {
+  --bg: #000;
+  --fg: #fff;
+
+  /* Timing, in seconds */
+  --dolly: 0.72s;
+  --logo-hold: 4s;
+  --lights-out: 0.85s;
+  --black-gap: 0.55s;
+  --thanks-in: 0.55s;
+  --thanks-hold: 3s;
+  --thanks-out: 0.65s;
+  --loop-gap: 0.9s;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+body {
+  color: var(--fg);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #000;
+  isolation: isolate;
+}
+
+.logo-scene,
+.thanks-scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.logo {
+  display: block;
+  width: min(76vw, 1380px);
+  max-height: 34vh;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  transform-origin: center center;
+  will-change: transform, opacity, filter;
+  opacity: 0;
+}
+
+.spotlight {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(105vw, 1900px);
+  height: min(75vh, 980px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(255,255,255,0.11) 0%,
+      rgba(255,255,255,0.045) 30%,
+      rgba(255,255,255,0.012) 48%,
+      rgba(0,0,0,0) 70%
+    );
+  filter: blur(8px);
+  mix-blend-mode: screen;
+  will-change: opacity, transform;
+}
+
+.thanks-scene {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.thanks-scene p {
+  margin: 0;
+  padding: 0 24px;
+  color: #fff;
+  font-size: clamp(20px, 2.25vw, 38px);
+  font-weight: 400;
+  letter-spacing: 0.075em;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.thanks-scene span {
+  display: inline-block;
+  margin: 0 0.3em;
+  opacity: 0.6;
+}
+
+/* Classes are toggled by JS so each loop restarts cleanly. */
+.stage.play-logo .logo {
+  animation:
+    logo-dolly var(--dolly) cubic-bezier(.18,.84,.22,1) forwards,
+    logo-lights-out var(--lights-out) cubic-bezier(.55,.02,.85,.35)
+      calc(var(--dolly) + var(--logo-hold)) forwards;
+}
+
+.stage.play-logo .spotlight {
+  animation:
+    spot-on var(--dolly) ease-out forwards,
+    spot-off var(--lights-out) cubic-bezier(.55,.02,.9,.25)
+      calc(var(--dolly) + var(--logo-hold)) forwards;
+}
+
+.stage.play-thanks .thanks-scene {
+  animation:
+    thanks-in var(--thanks-in) ease-out forwards,
+    thanks-out var(--thanks-out) ease-in
+      calc(var(--thanks-in) + var(--thanks-hold)) forwards;
+}
+
+@keyframes logo-dolly {
+  0% {
+    opacity: 0;
+    transform: scale(0.36);
+    filter: blur(7px) brightness(0.35);
+  }
+  42% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0) brightness(1);
+  }
+}
+
+@keyframes logo-lights-out {
+  0% {
+    opacity: 1;
+    filter: blur(0) brightness(1);
+  }
+  34% {
+    opacity: 0.96;
+    filter: blur(0.15px) brightness(0.55);
+  }
+  67% {
+    opacity: 0.58;
+    filter: blur(0.5px) brightness(0.16);
+  }
+  100% {
+    opacity: 0;
+    filter: blur(1.4px) brightness(0);
+  }
+}
+
+@keyframes spot-on {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.78);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes spot-off {
+  0% {
+    opacity: 1;
+  }
+  22% {
+    opacity: 0.72;
+  }
+  58% {
+    opacity: 0.18;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes thanks-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes thanks-out {
+  from {
+    opacity: 1;
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+@media (max-width: 700px) {
+  .logo {
+    width: 84vw;
+  }
+
+  .thanks-scene p {
+    font-size: clamp(18px, 6vw, 28px);
+    letter-spacing: 0.04em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo,
+  .spotlight,
+  .thanks-scene {
+    animation: none !important;
+  }
+
+  .logo {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  .spotlight {
+    opacity: 0.7;
+  }
+}
