@@ -2,7 +2,7 @@
   const stage = document.querySelector('.stage');
 
   const t = {
-    dolly: 0.72,
+    dolly: 0.94,
     hold: 4.0,
     fade: 0.90,
     blackGap: 0.55,
