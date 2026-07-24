@@ -1,37 +1,23 @@
 (() => {
   const stage = document.querySelector('.stage');
 
-  const seconds = {
-    dolly: 0.72,
+  const t = {
+    dolly: 0.68,
     logoHold: 4.0,
-    lightsOut: 0.85,
+    lightsOut: 0.90,
     blackGap: 0.55,
     thanksIn: 0.55,
     thanksHold: 3.0,
     thanksOut: 0.65,
-    loopGap: 0.9
+    loopGap: 0.90
   };
 
-  const ms = (value) => value * 1000;
+  const ms = (s) => s * 1000;
 
-  const logoTotal =
-    seconds.dolly +
-    seconds.logoHold +
-    seconds.lightsOut;
-
-  const thanksStart =
-    logoTotal +
-    seconds.blackGap;
-
-  const thanksTotal =
-    seconds.thanksIn +
-    seconds.thanksHold +
-    seconds.thanksOut;
-
-  const cycleTotal =
-    thanksStart +
-    thanksTotal +
-    seconds.loopGap;
+  const logoTotal = t.dolly + t.logoHold + t.lightsOut;
+  const thanksStart = logoTotal + t.blackGap;
+  const thanksTotal = t.thanksIn + t.thanksHold + t.thanksOut;
+  const cycleTotal = thanksStart + thanksTotal + t.loopGap;
 
   let timers = [];
 
@@ -40,10 +26,10 @@
     timers = [];
   }
 
-  function restartAnimations() {
-    stage.classList.remove('play-logo', 'play-thanks');
+  function runCycle() {
+    clearTimers();
 
-    // Force reflow so CSS animations restart from frame zero.
+    stage.classList.remove('play-logo', 'play-thanks');
     void stage.offsetWidth;
 
     stage.classList.add('play-logo');
@@ -52,27 +38,16 @@
       stage.classList.add('play-thanks');
     }, ms(thanksStart)));
 
-    timers.push(setTimeout(() => {
-      runCycle();
-    }, ms(cycleTotal)));
-  }
-
-  function runCycle() {
-    clearTimers();
-    restartAnimations();
+    timers.push(setTimeout(runCycle, ms(cycleTotal)));
   }
 
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     stage.classList.add('play-logo');
-    return;
+  } else {
+    runCycle();
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) runCycle();
+    });
   }
-
-  runCycle();
-
-  // Avoid timers drifting if the tab sits in the background.
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) {
-      runCycle();
-    }
-  });
 })();
