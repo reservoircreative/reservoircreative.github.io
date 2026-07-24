@@ -1,21 +1,17 @@
 :root {
-  --bg: #000;
-  --fg: #fff;
-
-  --dolly: .68s;
-  --logo-hold: 4s;
-  --lights-out: .9s;
+  --dolly: .72s;
+  --hold: 4s;
+  --fade: .9s;
   --black-gap: .55s;
-  --thanks-in: .55s;
+  --thanks-in: .5s;
   --thanks-hold: 3s;
-  --thanks-out: .65s;
+  --thanks-out: .6s;
   --loop-gap: .9s;
 }
 
 * { box-sizing: border-box; }
 
-html,
-body {
+html, body {
   width: 100%;
   height: 100%;
   margin: 0;
@@ -24,314 +20,194 @@ body {
 }
 
 body {
-  color: var(--fg);
   font-family: "Avenir Next", Avenir, "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 .stage {
   position: fixed;
   inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+/* Entire environment is STATIC */
+.scene {
+  position: absolute;
+  inset: 0;
   background: #000;
   overflow: hidden;
-  isolation: isolate;
 }
 
-.show-scene,
-.thanks-scene {
-  position: absolute;
-  inset: 0;
-}
-
-.show-scene {
-  perspective: 1300px;
-  transform-style: preserve-3d;
-}
-
-.logo-rig {
+/* Approved maquette reconstructed as a fixed stage plate */
+.scene-upper,
+.scene-middle,
+.scene-lower {
   position: absolute;
   left: 50%;
-  top: 50%;
-  width: min(76vw, 1420px);
-  transform: translate(-50%, -51%);
-  transform-origin: center;
-  opacity: 0;
-  filter: brightness(.25) blur(6px);
-  will-change: transform, opacity, filter;
-  z-index: 5;
+  width: min(100vw, 150vh);
+  transform: translateX(-50%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  pointer-events: none;
 }
 
+.scene-upper {
+  top: 0;
+  height: 39.5vh;
+  background-image: url("assets/scene-upper.jpg");
+}
+
+/* Rebuild the dark section behind the logo while preserving the spotlight feel.
+   This layer NEVER MOVES. */
+.scene-middle {
+  top: 39.5vh;
+  height: 14vh;
+  background:
+    radial-gradient(ellipse at 50% -125%,
+      rgba(255,255,255,.09) 0%,
+      rgba(255,255,255,.035) 28%,
+      rgba(255,255,255,.01) 48%,
+      rgba(0,0,0,0) 70%),
+    linear-gradient(#050505, #030303 68%, #080808 100%);
+}
+
+.scene-lower {
+  top: 53.5vh;
+  bottom: 0;
+  background-image: url("assets/scene-lower.jpg");
+}
+
+/* ONLY THE LOGO DOLLIES.
+   No reflection is attached to this element. */
 .logo {
-  display: block;
-  width: 100%;
+  position: absolute;
+  left: 50%;
+  top: 47.2%;
+  width: min(58vw, 920px);
+  max-width: calc(100vw - 80px);
   height: auto;
+  transform: translate(-50%, -50%) scale(.34);
+  transform-origin: center center;
+  opacity: 0;
+  filter: brightness(.28) blur(5px);
+  z-index: 4;
   user-select: none;
   -webkit-user-drag: none;
+  will-change: transform, opacity, filter;
 }
 
-.logo-main {
-  position: relative;
-  z-index: 2;
-  filter:
-    drop-shadow(0 0 8px rgba(255,255,255,.10))
-    drop-shadow(0 9px 18px rgba(0,0,0,.9));
-}
-
-.logo-reflection {
-  position: absolute;
-  left: 0;
-  top: calc(100% + 1.2vh);
-  transform: scaleY(-.42);
-  transform-origin: top center;
-  opacity: .13;
-  filter: blur(2.4px) brightness(.75);
-  mask-image: linear-gradient(to bottom, rgba(0,0,0,.72), rgba(0,0,0,.16) 36%, transparent 80%);
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.72), rgba(0,0,0,.16) 36%, transparent 80%);
-  z-index: 1;
-}
-
-.beam {
-  position: absolute;
-  left: 50%;
-  top: -8vh;
-  width: min(64vw, 1080px);
-  height: 77vh;
-  transform: translateX(-50%) perspective(800px) rotateX(3deg);
-  transform-origin: top center;
-  clip-path: polygon(40% 0, 60% 0, 86% 100%, 14% 100%);
-  background:
-    linear-gradient(to bottom,
-      rgba(255,255,255,.20) 0%,
-      rgba(255,255,255,.08) 24%,
-      rgba(255,255,255,.035) 56%,
-      rgba(255,255,255,.012) 79%,
-      rgba(255,255,255,0) 100%);
-  filter: blur(20px);
-  opacity: 0;
-  mix-blend-mode: screen;
-  z-index: 1;
-  will-change: opacity, transform;
-}
-
-.floor {
-  position: absolute;
-  left: -12vw;
-  right: -12vw;
-  top: 55%;
-  bottom: -18vh;
-  transform-origin: 50% 0;
-  transform: perspective(900px) rotateX(64deg);
-  background:
-    radial-gradient(ellipse at 50% 4%, rgba(255,255,255,.13), rgba(255,255,255,.025) 30%, transparent 58%),
-    repeating-linear-gradient(8deg, rgba(255,255,255,.012) 0 1px, transparent 1px 7px),
-    repeating-linear-gradient(93deg, rgba(255,255,255,.008) 0 1px, transparent 1px 11px),
-    linear-gradient(to bottom, #131313 0%, #080808 38%, #020202 100%);
-  filter: contrast(1.05);
-  opacity: 0;
-  z-index: 0;
-  will-change: opacity;
-}
-
-.floor::after {
-  content: "";
+.blackout {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.06), transparent 45%),
-    linear-gradient(to bottom, rgba(255,255,255,.018), transparent 30%);
-  mix-blend-mode: screen;
-}
-
-.floor-light {
-  position: absolute;
-  left: 50%;
-  top: 56%;
-  width: min(78vw, 1350px);
-  height: 26vh;
-  transform: translate(-50%, -30%);
-  background:
-    radial-gradient(ellipse,
-      rgba(255,255,255,.16) 0%,
-      rgba(255,255,255,.07) 30%,
-      rgba(255,255,255,.025) 50%,
-      transparent 72%);
-  filter: blur(22px);
+  background: #000;
   opacity: 0;
-  mix-blend-mode: screen;
-  z-index: 2;
-  will-change: opacity, transform;
-}
-
-.vignette {
-  position: absolute;
-  inset: -8%;
-  background:
-    radial-gradient(ellipse at center,
-      transparent 28%,
-      rgba(0,0,0,.18) 49%,
-      rgba(0,0,0,.62) 73%,
-      #000 100%);
+  z-index: 10;
   pointer-events: none;
-  z-index: 9;
 }
 
-.thanks-scene {
+.thanks {
+  position: absolute;
+  inset: 0;
   display: grid;
   place-items: center;
   opacity: 0;
   z-index: 20;
+  color: white;
   pointer-events: none;
 }
 
-.thanks-scene p {
-  margin: 0;
+.thanks-text {
   padding: 0 24px;
-  color: #fff;
-  font-family: "Avenir Next", Avenir, "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: clamp(22px, 2.7vw, 46px);
-  font-weight: 700;
-  letter-spacing: -.02em;
   text-align: center;
+  font-family: "Avenir Next", Avenir, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: clamp(24px, 3vw, 52px);
+  font-weight: 700;
   line-height: 1;
+  letter-spacing: -0.025em;
 }
 
-.thanks-scene span {
+.thanks-text span {
   display: inline-block;
   margin: 0 .22em;
-  font-weight: 500;
   opacity: .56;
+  font-weight: 600;
 }
 
-/* Playback */
-.stage.play-logo .logo-rig {
+.stage.play-scene .logo {
   animation:
-    logo-dolly var(--dolly) cubic-bezier(.16,.84,.19,1) forwards,
-    logo-blackout var(--lights-out) cubic-bezier(.42,.02,.9,.32)
-      calc(var(--dolly) + var(--logo-hold)) forwards;
+    logo-in var(--dolly) cubic-bezier(.15,.86,.19,1) forwards,
+    logo-out var(--fade) cubic-bezier(.45,.03,.90,.30)
+      calc(var(--dolly) + var(--hold)) forwards;
 }
 
-.stage.play-logo .beam {
+/* The fixed reflection/floor/spotlight disappear only because the WHOLE SCENE
+   is covered by black. They do not scale. */
+.stage.play-scene .blackout {
   animation:
-    beam-on var(--dolly) ease-out forwards,
-    beam-off var(--lights-out) cubic-bezier(.52,.01,.92,.28)
-      calc(var(--dolly) + var(--logo-hold)) forwards;
+    blackout-in var(--fade) cubic-bezier(.45,.03,.92,.30)
+      calc(var(--dolly) + var(--hold)) forwards;
 }
 
-.stage.play-logo .floor,
-.stage.play-logo .floor-light {
-  animation:
-    floor-on var(--dolly) ease-out forwards,
-    floor-off var(--lights-out) cubic-bezier(.5,.01,.9,.3)
-      calc(var(--dolly) + var(--logo-hold)) forwards;
-}
-
-.stage.play-thanks .thanks-scene {
+.stage.play-thanks .thanks {
   animation:
     thanks-in var(--thanks-in) ease-out forwards,
     thanks-out var(--thanks-out) ease-in
       calc(var(--thanks-in) + var(--thanks-hold)) forwards;
 }
 
-@keyframes logo-dolly {
+@keyframes logo-in {
   0% {
     opacity: 0;
-    transform: translate(-50%, -51%) scale(.28);
-    filter: brightness(.12) blur(9px);
+    transform: translate(-50%, -50%) scale(.34);
+    filter: brightness(.28) blur(5px);
   }
   32% {
-    opacity: .88;
-  }
-  72% {
-    opacity: 1;
-    filter: brightness(.9) blur(.5px);
+    opacity: .95;
   }
   100% {
     opacity: 1;
-    transform: translate(-50%, -51%) scale(1);
+    transform: translate(-50%, -50%) scale(1);
     filter: brightness(1) blur(0);
   }
 }
 
-@keyframes logo-blackout {
+@keyframes logo-out {
   0%   { opacity: 1; filter: brightness(1) blur(0); }
-  18%  { opacity: .98; filter: brightness(.75) blur(.1px); }
-  43%  { opacity: .90; filter: brightness(.35) blur(.35px); }
-  68%  { opacity: .52; filter: brightness(.10) blur(.9px); }
-  100% { opacity: 0; filter: brightness(0) blur(2.2px); }
+  32%  { opacity: .97; filter: brightness(.60) blur(.1px); }
+  66%  { opacity: .55; filter: brightness(.16) blur(.5px); }
+  100% { opacity: 0; filter: brightness(0) blur(1.5px); }
 }
 
-@keyframes beam-on {
-  0%   { opacity: 0; transform: translateX(-50%) scaleX(.72); }
-  100% { opacity: 1; transform: translateX(-50%) scaleX(1); }
-}
-
-@keyframes beam-off {
-  0%   { opacity: 1; }
-  18%  { opacity: .80; }
-  47%  { opacity: .28; }
-  75%  { opacity: .06; }
-  100% { opacity: 0; }
-}
-
-@keyframes floor-on {
+@keyframes blackout-in {
   0%   { opacity: 0; }
+  36%  { opacity: .17; }
+  68%  { opacity: .66; }
   100% { opacity: 1; }
 }
 
-@keyframes floor-off {
-  0%   { opacity: 1; }
-  30%  { opacity: .72; }
-  65%  { opacity: .16; }
-  100% { opacity: 0; }
-}
-
 @keyframes thanks-in {
-  from {
-    opacity: 0;
-    transform: scale(.985);
-    filter: blur(3px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-    filter: blur(0);
-  }
+  from { opacity: 0; transform: scale(.985); filter: blur(2px); }
+  to   { opacity: 1; transform: scale(1); filter: blur(0); }
 }
 
 @keyframes thanks-out {
   from { opacity: 1; filter: blur(0); }
-  to   { opacity: 0; filter: blur(2px); }
+  to   { opacity: 0; filter: blur(1.5px); }
 }
 
-@media (max-width: 760px) {
-  .logo-rig {
-    width: 84vw;
-    top: 49%;
+@media (max-width: 800px) {
+  .logo {
+    width: 76vw;
+    max-width: calc(100vw - 32px);
   }
 
-  .beam {
-    width: 92vw;
-    height: 70vh;
+  .scene-upper,
+  .scene-middle,
+  .scene-lower {
+    width: 100vw;
   }
 
-  .floor {
-    top: 54%;
+  .thanks-text {
+    font-size: clamp(22px, 7vw, 34px);
   }
-
-  .thanks-scene p {
-    font-size: clamp(21px, 6.5vw, 34px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .logo-rig,
-  .beam,
-  .floor,
-  .floor-light,
-  .thanks-scene {
-    animation: none !important;
-  }
-
-  .logo-rig { opacity: 1; transform: translate(-50%, -51%) scale(1); filter: none; }
-  .beam { opacity: .75; }
-  .floor, .floor-light { opacity: 1; }
 }

@@ -9,28 +9,18 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="stage" aria-label="Reservoir">
-    <section class="show-scene" aria-hidden="true">
-      <div class="beam"></div>
-      <div class="floor-light"></div>
+  <main class="stage">
+    <section class="scene" aria-hidden="true">
+      <div class="scene-upper"></div>
+      <div class="scene-middle"></div>
+      <div class="scene-lower"></div>
 
-      <div class="logo-rig">
-        <img class="logo logo-main"
-             src="assets/reservoir-logo-white.png"
-             alt=""
-             draggable="false">
-        <img class="logo logo-reflection"
-             src="assets/reservoir-logo-white.png"
-             alt=""
-             draggable="false">
-      </div>
-
-      <div class="floor"></div>
-      <div class="vignette"></div>
+      <img class="logo" src="assets/reservoir-logo-white.png" alt="" draggable="false">
+      <div class="blackout"></div>
     </section>
 
-    <section class="thanks-scene">
-      <p>Merci <span>//</span> Thank you</p>
+    <section class="thanks" aria-live="polite">
+      <div class="thanks-text">Merci <span>//</span> Thank you</div>
     </section>
   </main>
 

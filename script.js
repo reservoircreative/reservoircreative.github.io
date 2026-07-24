@@ -2,22 +2,21 @@
   const stage = document.querySelector('.stage');
 
   const t = {
-    dolly: 0.68,
-    logoHold: 4.0,
-    lightsOut: 0.90,
+    dolly: 0.72,
+    hold: 4.0,
+    fade: 0.90,
     blackGap: 0.55,
-    thanksIn: 0.55,
+    thanksIn: 0.50,
     thanksHold: 3.0,
-    thanksOut: 0.65,
+    thanksOut: 0.60,
     loopGap: 0.90
   };
 
-  const ms = (s) => s * 1000;
-
-  const logoTotal = t.dolly + t.logoHold + t.lightsOut;
-  const thanksStart = logoTotal + t.blackGap;
-  const thanksTotal = t.thanksIn + t.thanksHold + t.thanksOut;
-  const cycleTotal = thanksStart + thanksTotal + t.loopGap;
+  const ms = s => s * 1000;
+  const sceneEnd = t.dolly + t.hold + t.fade;
+  const thanksStart = sceneEnd + t.blackGap;
+  const thanksEnd = t.thanksIn + t.thanksHold + t.thanksOut;
+  const cycle = thanksStart + thanksEnd + t.loopGap;
 
   let timers = [];
 
@@ -26,28 +25,23 @@
     timers = [];
   }
 
-  function runCycle() {
+  function run() {
     clearTimers();
-
-    stage.classList.remove('play-logo', 'play-thanks');
+    stage.classList.remove('play-scene', 'play-thanks');
     void stage.offsetWidth;
 
-    stage.classList.add('play-logo');
+    stage.classList.add('play-scene');
 
     timers.push(setTimeout(() => {
       stage.classList.add('play-thanks');
     }, ms(thanksStart)));
 
-    timers.push(setTimeout(runCycle, ms(cycleTotal)));
+    timers.push(setTimeout(run, ms(cycle)));
   }
 
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    stage.classList.add('play-logo');
-  } else {
-    runCycle();
+  run();
 
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) runCycle();
-    });
-  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) run();
+  });
 })();
